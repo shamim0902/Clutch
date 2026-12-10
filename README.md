@@ -156,8 +156,9 @@ Clutch on iPad runs as a regular app; when it's open, it discovers your Mac on t
 ### iPad limits in v1
 
 - **Receive-only** — the iPad can't initiate a share yet. Adding that needs an iOS Share Extension target (same pattern as the Mac).
-- **Camera is on while the app is in the foreground.** iOS shows the orange camera-use dot in the status bar whenever Clutch is open.
+- **Camera is on only during an incoming transfer.** When idle, Clutch shows a minimal "Ready" screen with no camera access; the LED only comes on while a receive is active.
 - **No background receive.** Backgrounding the app disconnects the peer (standard iOS behavior for MC).
+- **⚠️ Known camera issue on iPadOS 27 / iPad 10 (iPad13,18)** — in current testing, repeated receive cycles can trigger a memory leak in Apple's `avconferenced` camera-arbitration daemon, which iOS eventually kills. When that daemon dies it takes the camera subsystem with it, locking out all camera apps on the device until a reboot. The problem is a Jetsam kill of `avconferenced` at ~300 MB (confirmed via `JetsamEvent-*.ips`), not a crash in Clutch itself. Properly diagnosing this requires running Clutch attached to Xcode so iOS system logs can be captured during the failure. Until that's done, the iPad target is best treated as experimental; if you hit the lockout, delete the app and reboot. The Mac-to-Mac flow is unaffected.
 
 ## Testing without a second Mac
 

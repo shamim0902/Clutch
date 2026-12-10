@@ -20,8 +20,17 @@ final class HandGestureDetector {
     }
 
     func classify(sampleBuffer: CMSampleBuffer) -> HandDetection {
+        // iPad / iPhone front camera delivers portrait-native frames where
+        // "up" in the real world is to the right in the raw buffer, so Vision
+        // needs .right to interpret the hand correctly. macOS FaceTime cameras
+        // deliver landscape frames that are already upright for Vision.
+        #if os(iOS)
+        let orientation: CGImagePropertyOrientation = .right
+        #else
+        let orientation: CGImagePropertyOrientation = .up
+        #endif
         let handler = VNImageRequestHandler(cmSampleBuffer: sampleBuffer,
-                                            orientation: .up)
+                                            orientation: orientation)
         do {
             try handler.perform([request])
         } catch {

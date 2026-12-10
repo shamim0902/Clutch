@@ -47,7 +47,7 @@ struct TransferEvent: Identifiable, Equatable {
 
 final class PeerManager: NSObject, ObservableObject {
     static let serviceType = "gshare-xfer"
-    static let transferTTL: TimeInterval = 15
+    static let transferTTL: TimeInterval = 30
 
     @Published var connectedPeers: [MCPeerID] = []
     @Published var discoveredPeers: [MCPeerID] = []
@@ -329,7 +329,13 @@ extension PeerManager: MCNearbyServiceBrowserDelegate {
                 self.discoveredPeers.append(peerID)
             }
         }
-        browser.invitePeer(peerID, to: session, withContext: nil, timeout: 10)
+        // Tie-breaker: when both peers browse+advertise, simultaneous
+        // invitations can collide and neither session establishes. Only the
+        // lexicographically-greater peer (case-insensitive, so 's' > 'i'
+        // regardless of case) invites; the other waits.
+        if self.peerID.displayName.lowercased() > peerID.displayName.lowercased() {
+            browser.invitePeer(peerID, to: session, withContext: nil, timeout: 10)
+        }
     }
 
     func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
