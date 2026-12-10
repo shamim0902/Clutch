@@ -63,7 +63,7 @@ GestureShare/                 the main macOS app
 Requires Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
-git clone https://github.com/hasanuzzamanbe/Clutch.git
+git clone https://github.com/shamim0902/Clutch.git
 cd Clutch
 brew install xcodegen
 xcodegen generate
