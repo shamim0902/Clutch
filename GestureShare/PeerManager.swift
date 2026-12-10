@@ -1,5 +1,8 @@
 import Foundation
 import MultipeerConnectivity
+#if os(iOS)
+import UIKit
+#endif
 
 /// A challenged, buffered inbound transfer waiting on the receiver's finger-count
 /// gesture. Exposed to the UI; cleared when accepted, rejected, or timed out.
@@ -79,7 +82,11 @@ final class PeerManager: NSObject, ObservableObject {
     private var expiryTimer: Timer?
 
     override init() {
+        #if os(macOS)
         let name = Host.current().localizedName ?? ProcessInfo.processInfo.hostName
+        #else
+        let name = UIDevice.current.name
+        #endif
         self.peerID = MCPeerID(displayName: name)
         super.init()
     }
@@ -154,10 +161,17 @@ final class PeerManager: NSObject, ObservableObject {
     /// pending challenge code. Moves the buffered file into ~/Downloads.
     func acceptIncoming() {
         guard let inc = incoming else { return }
-        let downloads = FileManager.default.urls(for: .downloadsDirectory,
-                                                 in: .userDomainMask)[0]
+        #if os(macOS)
+        let destDir = FileManager.default.urls(for: .downloadsDirectory,
+                                               in: .userDomainMask)[0]
+        #else
+        // iOS/iPadOS: save into the app's Documents dir so the file appears
+        // under "On My iPad > Clutch" in the Files app.
+        let destDir = FileManager.default.urls(for: .documentDirectory,
+                                               in: .userDomainMask)[0]
+        #endif
         let dest = uniqueDestination(for:
-            downloads.appendingPathComponent(inc.filename))
+            destDir.appendingPathComponent(inc.filename))
         do {
             try FileManager.default.moveItem(at: inc.tempURL, to: dest)
         } catch {

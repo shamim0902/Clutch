@@ -3,6 +3,7 @@ GestureShare.xcodeproj/
 
 # Build artifacts
 build/
+build-ios/
 DerivedData/
 
 # Xcode per-user

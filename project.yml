@@ -2,11 +2,13 @@ name: GestureShare
 options:
   deploymentTarget:
     macOS: "14.0"
+    iOS: "16.0"
   bundleIdPrefix: dev.gshare
 settings:
   base:
     SWIFT_VERSION: "5.9"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
 
 targets:
   GestureShare:
@@ -80,3 +82,52 @@ targets:
         ENABLE_APP_SANDBOX: YES
         MARKETING_VERSION: 0.1
         CURRENT_PROJECT_VERSION: 1
+
+  ClutchiOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ClutchiOS
+        excludes:
+          - "Info.plist"
+      # Shared core, compiled into the iOS target too. Each file compiles for
+      # both platforms (any platform-specific code is guarded with #if os(...)).
+      - path: Shared
+      - path: GestureShare/CameraManager.swift
+      - path: GestureShare/HandGestureDetector.swift
+      - path: GestureShare/GestureClassifier.swift
+      - path: GestureShare/GestureDebouncer.swift
+      - path: GestureShare/PeerManager.swift
+      - path: GestureShare/TransferProtocol.swift
+    info:
+      path: ClutchiOS/Info.plist
+      properties:
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: "1"
+        NSCameraUsageDescription: "Clutch uses the camera to detect the hand gesture needed to accept incoming files."
+        NSLocalNetworkUsageDescription: "Clutch discovers nearby Macs on your local network to receive files from them."
+        NSBonjourServices:
+          - _gshare-xfer._tcp
+          - _gshare-xfer._udp
+        UIFileSharingEnabled: YES
+        LSSupportsOpeningDocumentsInPlace: YES
+        UILaunchScreen: {}
+        UIRequiresFullScreen: NO
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.gshare.ClutchiOS
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: 0.1
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO

@@ -56,7 +56,15 @@ GestureShare/                 the main macOS app
   TransferProtocol.swift      challenge / accepted / rejected JSON messages
   PeerManager.swift           MultipeerConnectivity + buffered pending transfers
   Info.plist                  LSUIElement, URL scheme, camera + Bonjour perms
+
+ClutchiOS/                    iPad companion app (receive-only in v1)
+  ClutchApp.swift             SwiftUI App entry
+  ContentView.swift           full-screen camera preview + challenge UI
+  CameraPreviewUIView.swift   UIViewRepresentable wrapper for the preview layer
+  Info.plist                  camera + local-network perms, Bonjour services
 ```
+
+The iOS target compiles the shared core (`CameraManager`, `HandGestureDetector`, `GestureClassifier`, `GestureDebouncer`, `PeerManager`, `TransferProtocol`, `ShareHandoff`) unchanged. Platform-specific bits inside those files are guarded with `#if os(macOS)` / `#if os(iOS)`.
 
 ## Build
 
@@ -123,6 +131,33 @@ Quit GestureShare                           ⌘Q
 ```
 
 Refreshes every 0.5 s while open.
+
+## iPad companion (receive-only)
+
+Clutch on iPad runs as a regular app; when it's open, it discovers your Mac on the same Wi-Fi via the same `gshare-xfer` MC service and auto-advertises itself as a peer. Fisting a file on the Mac then sends it to the iPad; the iPad shows a full-screen camera preview + a big challenge digit, and the recipient holds up that many fingers at the iPad's camera to accept. Accepted files land in **Files → On My iPad → Clutch**.
+
+### Install on an iPad
+
+1. **iPadOS 16+**, in the same Wi-Fi network as the sending Mac.
+2. **Developer Mode on the iPad:** Settings → Privacy & Security → Developer Mode → on → reboot.
+3. Open `GestureShare.xcodeproj` in Xcode. Select the **ClutchiOS** scheme.
+4. Select your iPad as the run destination (plug it in by cable, or add over Wi-Fi via Xcode → Window → Devices and Simulators).
+5. In the ClutchiOS target's Signing & Capabilities, pick your personal Apple ID team. Free Apple IDs work — apps re-install every 7 days. Paid Apple Developer accounts make the install persist.
+6. `Product → Run` (`⌘R`). First run may ask you to trust the developer profile on the iPad: Settings → General → VPN & Device Management → your Apple ID → Trust.
+7. Grant **Camera** and **Local Network** permissions in the first-run prompts.
+
+### Use
+
+- Launch Clutch on iPad. Status reads "Looking for nearby Macs…" until the Mac is seen.
+- On the Mac: share a file from Preview/Finder → GestureShare → fist at camera.
+- iPad shows the challenge digit full-screen. Hold up that many fingers at the iPad's front camera. ~0.5 s of a stable count accepts it.
+- File appears in **Files → On My iPad → Clutch**.
+
+### iPad limits in v1
+
+- **Receive-only** — the iPad can't initiate a share yet. Adding that needs an iOS Share Extension target (same pattern as the Mac).
+- **Camera is on while the app is in the foreground.** iOS shows the orange camera-use dot in the status bar whenever Clutch is open.
+- **No background receive.** Backgrounding the app disconnects the peer (standard iOS behavior for MC).
 
 ## Testing without a second Mac
 
