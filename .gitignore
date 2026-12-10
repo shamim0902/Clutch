@@ -1,0 +1,28 @@
+# XcodeGen-generated project (regenerate with `xcodegen generate`)
+GestureShare.xcodeproj/
+
+# Build artifacts
+build/
+DerivedData/
+
+# Xcode per-user
+*.xcuserdatad/
+*.xcuserdata/
+xcuserdata/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+# Swift Package Manager
+.swiftpm/
+.build/
+Package.resolved
+
+# macOS
+.DS_Store
+._*
+
+# Logs & temp
+*.log
+*.tmp
